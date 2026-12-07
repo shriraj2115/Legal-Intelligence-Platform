@@ -33,9 +33,24 @@ jobs:
           RUN_POSTGRES_TESTS=1 uv run --locked pytest
       - run: npx playwright install --with-deps chromium
         working-directory: apps/web
-      - run: |
-          docker compose --profile gateway up --build -d --wait
+      - name: Start and verify the gateway
+        run: |
+          docker compose --profile gateway up --build -d --wait --wait-timeout 120
           curl --fail --retry 30 --retry-all-errors --retry-delay 2 http://localhost:8080/realms/litigation-local/.well-known/openid-configuration > /dev/null
+          for attempt in {1..30}; do
+            status=$(curl --silent --max-time 3 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8001/api/v1/organizations) || status=000
+            if [ "$status" = 401 ]; then
+              break
+            fi
+            sleep 2
+          done
+          test "$status" = 401
           curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8001/health/ready | grep -qx 404
           head -c 16385 /dev/zero | curl --silent --output /dev/null --write-out '%{http_code}' --data-binary @- http://127.0.0.1:8001/api/v1/organizations | grep -qx 413
-          LITIGATION_API_PROXY=http://127.0.0.1:8001 npm --prefix apps/web test
+      - name: Run browser tenant-isolation test
+        run: npm --prefix apps/web test
+        env:
+          LITIGATION_API_PROXY: http://127.0.0.1:8001
+      - name: Show service status on failure
+        if: failure()
+        run: docker compose --profile gateway ps --all

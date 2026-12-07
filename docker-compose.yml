@@ -48,7 +48,7 @@ services:
       retries: 20
   gateway:
     profiles: ["gateway"]
-    image: traefik:v3.8.1
+    image: traefik:v3.8.0
     command:
       - --entrypoints.web.address=:8001
       - --entrypoints.web.transport.respondingtimeouts.readtimeout=10s
