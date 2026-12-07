@@ -1,0 +1,7 @@
+Read AGENTS.md, .agent-context/INDEX.md, PROJECT_STATE.md, CURRENT_TASK.md and SESSION_HANDOFF.md from their documented locations.
+
+Review the relevant architecture decisions, inspect the current codebase and Git changes, verify the implementation status, and continue from the next documented milestone.
+
+Follow all established engineering, security, research and documentation requirements.
+
+Update the persistent project context after completing the task.

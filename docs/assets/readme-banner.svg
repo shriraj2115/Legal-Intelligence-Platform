@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="title description">
+  <title id="title">Legal Intelligence Platform</title>
+  <desc id="description">An animated line connects document cards with highlighted evidence passages.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1">
+      <stop stop-color="#102822"/>
+      <stop offset="1" stop-color="#081818"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#b2d5c4" stroke-opacity=".09"/>
+    </pattern>
+    <style>
+      .signal { stroke-dasharray: 22 260; animation: trace 4s linear infinite; }
+      .marker { animation: pulse 4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+      @keyframes trace { from { stroke-dashoffset: 282; } to { stroke-dashoffset: 0; } }
+      @keyframes pulse { 0%, 100% { opacity: .35; } 50% { opacity: .95; } }
+      @media (prefers-reduced-motion: reduce) {
+        .signal, .marker { animation: none; }
+      }
+    </style>
+  </defs>
+  <rect width="1200" height="340" rx="24" fill="url(#background)"/>
+  <rect x="672" y="1" width="526" height="338" rx="24" fill="url(#grid)"/>
+  <rect x="1" y="1" width="1198" height="338" rx="23" fill="none" stroke="#49695d"/>
+  <path d="M65 70h42" stroke="#f2c980" stroke-width="3"/>
+  <text x="65" y="120" font-family="Georgia,serif" font-size="56" fill="#f7f4e9">Legal Intelligence</text>
+  <text x="65" y="184" font-family="Georgia,serif" font-size="56" fill="#f7f4e9">Platform</text>
+  <text x="67" y="235" font-family="Arial,sans-serif" font-size="19" fill="#bad4c9">A workspace for Indian commercial contract disputes</text>
+  <text x="67" y="277" font-family="Arial,sans-serif" font-size="14" letter-spacing="2" fill="#f2c980">LOCAL FOUNDATION / SYNTHETIC DATA</text>
+  <g fill="#152f2a" stroke="#5d8f7c" stroke-width="2">
+    <rect x="753" y="72" width="137" height="102" rx="12"/>
+    <rect x="968" y="167" width="162" height="104" rx="12"/>
+  </g>
+  <g stroke="#a4c4b8" stroke-width="4" stroke-linecap="round">
+    <path d="M775 101h77m-77 21h92m-92 21h58"/>
+    <path d="M992 198h112m-112 22h74m-74 22h96"/>
+  </g>
+  <path d="M890 123h39v96h39" fill="none" stroke="#659e8b" stroke-width="2"/>
+  <path class="signal" d="M890 123h39v96h39" fill="none" stroke="#f2c980" stroke-width="4"/>
+  <circle class="marker" cx="929" cy="171" r="10" fill="#f2c980"/>
+  <circle cx="890" cy="123" r="3" fill="#f2c980"/>
+  <circle cx="968" cy="219" r="3" fill="#f2c980"/>
+</svg>

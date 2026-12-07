@@ -1,0 +1,3 @@
+# Tenant isolation
+
+Organization and matter filters are server-side with composite database constraints. Tests demonstrate denied cross-tenant list/read, matching denial for unavailable resources, organization admin assignment restrictions and failed cross-tenant relationship insertion. No export, storage, search, MCP, worker or report access paths exist. Audit events hold identifiers and are written in the matter transaction. Direct SQL executed under the schema owner has broader access, and transaction-local RLS policies are absent. Pool-level policy isolation cannot be certified until the policy exists.

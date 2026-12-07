@@ -1,0 +1,3 @@
+# Database
+
+Reviewed Alembic 0001, identifier primary keys, tenant-aware foreign keys, authorization joins, bind parameters and transaction scopes. Membership deletion cascades assignments; audit records are designed to survive domain lifecycle changes. Name/title are bounded. Current indexes support composite lookups; subject-first discovery and pagination need measurement. Creation locks membership before writing. A fresh synthetic database migration and active schema tests are recorded in the execution report. No destructive down-migration or recovery drill was run. RLS, privilege separation, retention and backup restore remain open.

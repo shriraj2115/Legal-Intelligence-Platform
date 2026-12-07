@@ -1,0 +1,5 @@
+# Authentication
+
+The local realm uses exact loopback redirects and origin, S256 PKCE, password-grant and implicit-flow disablement, login brute-force protection and two-minute access tokens. The browser keeps access and refresh tokens in memory. The API accepts a bearer Authorization header, verifies RS256 with configured realm keys, and checks issuer, audience, expiry, issued-at, authorized client and token type. The API has no identity bypass. The application resolves current tenant membership from PostgreSQL rather than treating token claims as resource permissions.
+
+The local users are seeded with generated development credentials, never shared with a hosted system. Registration, verification, recovery, MFA, enterprise federation and invitation lifecycles are future identity configuration work. Logout ends the Keycloak browser session. An already issued access token can remain valid until expiry because requests verify signed tokens offline against cached public keys. Before staging, decide whether immediate revocation requires introspection or a server-managed session. Test key rotation and the behavior during identity-provider outages.

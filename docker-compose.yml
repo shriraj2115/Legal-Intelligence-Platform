@@ -1,0 +1,68 @@
+services:
+  postgres:
+    image: postgres:19.0
+    environment:
+      POSTGRES_DB: litigation
+      POSTGRES_USER: litigation
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate local credentials first}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "litigation", "-d", "litigation"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--hostname=http://localhost:8080", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: local-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Generate local credentials first}
+      DEMO_ALPHA_PASSWORD: ${DEMO_ALPHA_PASSWORD:?Generate local credentials first}
+      DEMO_BRAVO_PASSWORD: ${DEMO_BRAVO_PASSWORD:?Generate local credentials first}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./infra/identity/realm.json:/opt/keycloak/data/import/realm.json:ro
+  api:
+    profiles: ["gateway"]
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate local credentials first}
+      OIDC_JWKS_URL: http://keycloak:8080/realms/litigation-local/protocol/openid-connect/certs
+      LITIGATION_OTLP_METRICS_ENDPOINT: ${LITIGATION_OTLP_METRICS_ENDPOINT:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  gateway:
+    profiles: ["gateway"]
+    image: traefik:v3.8.1
+    command:
+      - --entrypoints.web.address=:8001
+      - --entrypoints.web.transport.respondingtimeouts.readtimeout=10s
+      - --entrypoints.web.transport.respondingtimeouts.writetimeout=20s
+      - --providers.file.filename=/etc/traefik/routes.toml
+      - --providers.file.watch=false
+      - --global.checknewversion=false
+      - --global.sendanonymoususage=false
+    ports:
+      - "127.0.0.1:8001:8001"
+    volumes:
+      - ./infra/gateway/routes.toml:/etc/traefik/routes.toml:ro
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  postgres-data:

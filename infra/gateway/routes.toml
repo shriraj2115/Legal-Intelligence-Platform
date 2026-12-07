@@ -1,0 +1,34 @@
+[http.routers.application-api]
+entryPoints = ["web"]
+rule = "PathPrefix(`/api/v1/`)"
+service = "application-api"
+middlewares = ["api-rate-limit", "api-body-limit", "api-headers"]
+
+[http.middlewares.api-rate-limit.rateLimit]
+average = 20
+period = "1s"
+burst = 40
+
+[http.middlewares.api-body-limit.buffering]
+maxRequestBodyBytes = 16384
+memRequestBodyBytes = 16384
+
+[http.middlewares.api-headers.headers]
+contentTypeNosniff = true
+frameDeny = true
+referrerPolicy = "no-referrer"
+
+[http.services.application-api.loadBalancer]
+serversTransport = "application-api"
+
+[[http.services.application-api.loadBalancer.servers]]
+url = "http://api:8000"
+
+[http.services.application-api.loadBalancer.healthCheck]
+path = "/health/ready"
+interval = "5s"
+timeout = "2s"
+
+[http.serversTransports.application-api.forwardingTimeouts]
+dialTimeout = "3s"
+responseHeaderTimeout = "15s"

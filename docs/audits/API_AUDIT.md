@@ -1,0 +1,3 @@
+# API and edge
+
+API v1 advertises bearer auth, private error envelopes and typed organization/matter responses. FastAPI validation and request-ID headers are tested, and raw validation content is excluded from errors. API has no cookie-based authorization and uses the local same-origin frontend proxy. The edge configuration limits request bodies, rates and timeouts, sets security headers and excludes health, docs and administration. TOML was inspected and parsed; the gateway binary and Compose service path are unverified. Global idempotency, pagination, durable usage accounting and cross-replica throttling remain tracked.

@@ -1,0 +1,41 @@
+name: Local foundation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked --python 3.12
+      - run: uv run --locked ruff check
+      - run: uv run --locked pytest
+      - run: npm ci
+        working-directory: apps/web
+      - run: npm run build
+        working-directory: apps/web
+      - run: |
+          for name in POSTGRES_PASSWORD KEYCLOAK_ADMIN_PASSWORD DEMO_ALPHA_PASSWORD DEMO_BRAVO_PASSWORD; do
+            value="$(openssl rand -hex 24)"
+            echo "::add-mask::$value"
+            printf '%s=%s\n' "$name" "$value" >> "$GITHUB_ENV"
+          done
+      - run: docker compose up -d --wait
+      - run: |
+          uv run --locked alembic upgrade head
+          docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U litigation -d litigation < fixtures/synthetic/seed.sql
+          RUN_POSTGRES_TESTS=1 uv run --locked pytest
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: |
+          docker compose --profile gateway up --build -d --wait
+          curl --fail --retry 30 --retry-all-errors --retry-delay 2 http://localhost:8080/realms/litigation-local/.well-known/openid-configuration > /dev/null
+          curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8001/health/ready | grep -qx 404
+          head -c 16385 /dev/zero | curl --silent --output /dev/null --write-out '%{http_code}' --data-binary @- http://127.0.0.1:8001/api/v1/organizations | grep -qx 413
+          LITIGATION_API_PROXY=http://127.0.0.1:8001 npm --prefix apps/web test

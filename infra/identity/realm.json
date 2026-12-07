@@ -1,0 +1,76 @@
+{
+  "realm": "litigation-local",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 120,
+  "ssoSessionIdleTimeout": 900,
+  "clients": [
+    {
+      "clientId": "litigation-web",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "fullScopeAllowed": false,
+      "redirectUris": [
+        "http://localhost:5173/"
+      ],
+      "webOrigins": [
+        "http://localhost:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/"
+      },
+      "protocolMappers": [
+        {
+          "name": "Litigation API audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "litigation-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "username": "alpha",
+      "firstName": "Synthetic",
+      "lastName": "alpha",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "alpha@example.invalid",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_ALPHA_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "username": "bravo",
+      "firstName": "Synthetic",
+      "lastName": "bravo",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "bravo@example.invalid",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_BRAVO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}
